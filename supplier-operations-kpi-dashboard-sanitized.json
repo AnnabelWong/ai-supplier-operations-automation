@@ -1,0 +1,481 @@
+{
+  "name": "Supplier Operations KPI Dashboard",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -528,
+        -160
+      ],
+      "id": "f6ca4c8f-bfb6-42b1-8221-676ea143a2b0",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "matchType": "allConditions",
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -304,
+        -160
+      ],
+      "id": "0109d09a-449f-478f-a189-552dac2339a0",
+      "name": "Get All Cases",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nconst cases = $input.all()\n  .map(item => item.json)\n  .filter(c => c.case_id);\n\n// 1. Case volume\nconst total = cases.length;\n\nconst resolved = cases.filter(\n  c => c.case_status === 'Resolved'\n).length;\n\nconst open = total - resolved;\n\n// 2. Percentage calculation\nfunction percentage(numerator, denominator) {\n  return denominator\n    ? Number((numerator / denominator * 100).toFixed(2))\n    : null;\n}\n\n// 3. SLA compliance\nfunction slaCompliance(field) {\n  const met = cases.filter(\n    c => c[field] === 'Met'\n  ).length;\n\n  const breached = cases.filter(\n    c => c[field] === 'Breached'\n  ).length;\n\n  const overdue = cases.filter(\n    c => c[field] === 'Overdue'\n  ).length;\n\n  return percentage(met, met + breached + overdue);\n}\n\n// 4. Average processing time in hours\nfunction averageHours(field) {\n  const durations = cases\n    .filter(c => c[field] && c.submitted_at)\n    .map(c =>\n      (Date.parse(c[field]) -\n       Date.parse(c.submitted_at)) / 3600000\n    )\n    .filter(h => Number.isFinite(h) && h >= 0);\n\n  return durations.length\n    ? Number((\n        durations.reduce((a, b) => a + b, 0) /\n        durations.length\n      ).toFixed(2))\n    : null;\n}\n\n// 5. Generate KPI summary\nreturn [{\n  json: {\n    summary_id: 'CURRENT',\n    generated_at: new Date().toISOString(),\n\n    total_cases: total,\n    open_cases: open,\n    resolved_cases: resolved,\n\n    resolution_rate:\n      percentage(resolved, total),\n\n    resolution_sla_compliance:\n      slaCompliance('resolution_sla_status'),\n\n    first_response_sla_compliance:\n      slaCompliance('response_sla_status'),\n\n    overdue_resolution_cases: cases.filter(\n      c => c.resolution_sla_status === 'Overdue'\n    ).length,\n\n    average_first_response_hours:\n      averageHours('first_response_at'),\n\n    average_resolution_hours:\n      averageHours('resolved_at')\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -80,
+        -160
+      ],
+      "id": "89360166-7fdd-44f9-8614-cada9e448ee9",
+      "name": "Calculate KPIs"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "summary_id"
+          ],
+          "schema": [
+            {
+              "id": "generated_at",
+              "displayName": "generated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "total_cases",
+              "displayName": "total_cases",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "open_cases",
+              "displayName": "open_cases",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "resolved_cases",
+              "displayName": "resolved_cases",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "resolution_rate",
+              "displayName": "resolution_rate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "resolution_sla_compliance",
+              "displayName": "resolution_sla_compliance",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "first_response_sla_compliance",
+              "displayName": "first_response_sla_compliance",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "overdue_resolution_cases",
+              "displayName": "overdue_resolution_cases",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "average_first_response_hours",
+              "displayName": "average_first_response_hours",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "average_resolution_hours",
+              "displayName": "average_resolution_hours",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "summary_id",
+              "displayName": "summary_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        144,
+        -160
+      ],
+      "id": "e347a03b-6102-4859-a341-01dfda7f2acc",
+      "name": "Sync KPI Summary"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nfunction durationHours(start, end) {\n  if (!start || !end) return null;\n\n  const hours =\n    (Date.parse(end) - Date.parse(start)) / 3600000;\n\n  return Number.isFinite(hours) && hours >= 0\n    ? Number(hours.toFixed(2))\n    : null;\n}\n\nreturn $input.all()\n  .filter(item => item.json.case_id)\n  .map(item => {\n    const c = item.json;\n\n    let details = {};\n\n    try {\n      details = JSON.parse(c.case_details || '{}') || {};\n    } catch {\n      details = {};\n    }\n\n    return {\n      json: {\n        case_id: c.case_id,\n        supplier_id: c.supplier_id,\n        supplier_name:\n          c.supplier_name ||\n          details['Supplier Name'] ||\n          details.supplier_name ||\n          null,\n\n        issue_type: Array.isArray(c.issue_type)\n          ? c.issue_type.join(', ')\n          : c.issue_type,\n\n        assigned_team: c.assigned_team,\n        internal_priority: c.internal_priority,\n        case_status: c.case_status,\n        acknowledgement_status: c.acknowledgement_status,\n\n        submitted_at: c.submitted_at,\n        first_response_at: c.first_response_at,\n        resolved_at: c.resolved_at,\n\n        response_due_at: c.response_due_at,\n        resolution_due_at: c.resolution_due_at,\n\n        response_sla_status: c.response_sla_status,\n        resolution_sla_status: c.resolution_sla_status,\n\n        total_paused_minutes:\n          Number(c.total_paused_minutes || 0),\n\n        first_response_hours: durationHours(\n          c.submitted_at,\n          c.first_response_at\n        ),\n\n        resolution_hours: durationHours(\n          c.submitted_at,\n          c.resolved_at\n        )\n      }\n    };\n  });"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -80,
+        -352
+      ],
+      "id": "a7e9064b-6b67-4748-9146-b917707f56c8",
+      "name": "Prepare Case Details"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "case_id"
+          ],
+          "schema": [
+            {
+              "id": "case_id",
+              "displayName": "case_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "supplier_id",
+              "displayName": "supplier_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "supplier_name",
+              "displayName": "supplier_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "issue_type",
+              "displayName": "issue_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "assigned_team",
+              "displayName": "assigned_team",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "internal_priority",
+              "displayName": "internal_priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "case_status",
+              "displayName": "case_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "acknowledgement_status",
+              "displayName": "acknowledgement_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "submitted_at",
+              "displayName": "submitted_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "first_response_at",
+              "displayName": "first_response_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "resolved_at",
+              "displayName": "resolved_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "response_due_at",
+              "displayName": "response_due_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "resolution_due_at",
+              "displayName": "resolution_due_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "response_sla_status",
+              "displayName": "response_sla_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "resolution_sla_status",
+              "displayName": "resolution_sla_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "total_paused_minutes",
+              "displayName": "total_paused_minutes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "first_response_hours",
+              "displayName": "first_response_hours",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "resolution_hours",
+              "displayName": "resolution_hours",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        144,
+        -352
+      ],
+      "id": "f03b9498-3a4b-41c5-92b7-d8d5b9df831d",
+      "name": "Append or update row in sheet"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get All Cases",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get All Cases": {
+      "main": [
+        [
+          {
+            "node": "Calculate KPIs",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Prepare Case Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate KPIs": {
+      "main": [
+        [
+          {
+            "node": "Sync KPI Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Case Details": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}

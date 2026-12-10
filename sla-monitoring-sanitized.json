@@ -1,0 +1,403 @@
+{
+  "name": "SLA Monitoring",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -816,
+        -240
+      ],
+      "id": "ed22a8db-99d3-4285-bd41-7c443c4e04f5",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -592,
+        -240
+      ],
+      "id": "33248d20-d65b-45cd-96c5-35a8e0af2d6e",
+      "name": "Get Case"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "response_sla_status": "={{ $json.response_sla_status }}",
+            "resolution_sla_status": "={{ $json.resolution_sla_status }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "case_id",
+              "displayName": "case_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "supplier_id",
+              "displayName": "supplier_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "supplier_name",
+              "displayName": "supplier_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "issue_type",
+              "displayName": "issue_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "issue_summary",
+              "displayName": "issue_summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "assigned_team",
+              "displayName": "assigned_team",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "internal_priority",
+              "displayName": "internal_priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "priority_reasons",
+              "displayName": "priority_reasons",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "case_status",
+              "displayName": "case_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "acknowledgement_status",
+              "displayName": "acknowledgement_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "case_details",
+              "displayName": "case_details",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "submitted_at",
+              "displayName": "submitted_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "response_due_at",
+              "displayName": "response_due_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "first_response_at",
+              "displayName": "first_response_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "resolution_due_at",
+              "displayName": "resolution_due_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "resolved_at",
+              "displayName": "resolved_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "response_sla_status",
+              "displayName": "response_sla_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "resolution_sla_status",
+              "displayName": "resolution_sla_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "pause_reason",
+              "displayName": "pause_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "related_ticket_link",
+              "displayName": "related_ticket_link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "paused_at",
+              "displayName": "paused_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "total_paused_minutes",
+              "displayName": "total_paused_minutes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        128,
+        -320
+      ],
+      "id": "21c9aa84-ce05-467e-9029-68b000b33bd3",
+      "name": "Update SLA Status"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Add a new field called 'myNewField' to the JSON of the item\n\n// 1. Retrieve case data\nconst data = $json;\nconst now = Date.now();\n\n// 2. Calculate SLA status\nfunction calculateStatus(dueAt, completedAt, pausedAt = null) {\n  const deadline = new Date(dueAt).getTime();\n\n  if (!dueAt || !Number.isFinite(deadline)) {\n    return 'Review Required';\n  }\n\n  if (completedAt) {\n    const completed = new Date(completedAt).getTime();\n\n    if (!Number.isFinite(completed)) {\n      return 'Review Required';\n    }\n\n    return completed <= deadline\n      ? 'Met'\n      : 'Breached';\n  }\n\n  if (pausedAt) {\n    const paused = new Date(pausedAt).getTime();\n\n    if (!Number.isFinite(paused)) {\n      return 'Review Required';\n    }\n\n    return paused <= deadline\n      ? 'Paused'\n      : 'Overdue';\n  }\n\n  return now > deadline\n    ? 'Overdue'\n    : 'Pending';\n}\n\n// 3. Calculate First Response SLA\nconst responseStatus = calculateStatus(\n  data.response_due_at,\n  data.first_response_at\n);\n\n// 4. Calculate Resolution SLA\nconst resolutionStatus = calculateStatus(\n  data.resolution_due_at,\n  data.resolved_at,\n  data.paused_at\n);\n\n// 5. Check whether an update is needed\nconst statusChanged =\n  responseStatus !== data.response_sla_status ||\n  resolutionStatus !== data.resolution_sla_status;\n\n// 6. Return updated case data\nreturn {\n  json: {\n    ...data,\n    response_sla_status: responseStatus,\n    resolution_sla_status: resolutionStatus,\n    sla_status_changed: statusChanged\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -368,
+        -240
+      ],
+      "id": "73a5219f-3f92-48a9-ab35-f542d74191b4",
+      "name": "Check SLA Status"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "6fb2a28e-8855-490c-b115-6815ec7d3511",
+              "leftValue": "={{ $json.sla_status_changed }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -144,
+        -240
+      ],
+      "id": "a2ffaf10-4768-486d-a468-da0ec5a28a75",
+      "name": "Check SLA Changes"
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Case",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Case": {
+      "main": [
+        [
+          {
+            "node": "Check SLA Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check SLA Status": {
+      "main": [
+        [
+          {
+            "node": "Check SLA Changes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check SLA Changes": {
+      "main": [
+        [
+          {
+            "node": "Update SLA Status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}
